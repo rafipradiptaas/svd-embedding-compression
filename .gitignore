@@ -1,0 +1,60 @@
+# --- Brief untuk coding agent (lokal saja, tidak ikut di-push) ---
+AGENTS.md
+CLAUDE.md
+
+# --- Data, cache embedding, dan model (besar, bisa dibuat ulang) ---
+cache/
+data/
+*.npy
+*.npz
+*.pt
+*.bin
+*.safetensors
+*.onnx
+models/
+hf_cache/
+.cache/
+
+# --- Output sementara pipeline ---
+*.log
+logs/
+tmp/
+*.zip
+results_smoke/
+figures_smoke/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Environment & rahasia ---
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# --- Jupyter / Colab ---
+.ipynb_checkpoints/
+
+# --- Editor & OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Draft makalah (opsional: hapus baris ini kalau mau draft .docx ikut di-push) ---
+paper/*.docx
+~$*.docx
