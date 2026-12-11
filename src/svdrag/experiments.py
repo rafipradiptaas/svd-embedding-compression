@@ -761,7 +761,7 @@ def _ensure_smoke_model_cache(
         n_queries,
         seed,
     )
-    doc_ids, query_ids, qrels, E, Q = svdrag_data.make_synthetic(
+    doc_ids, _doc_texts, query_ids, _query_texts, qrels, E, Q = svdrag_data.make_synthetic(
         n_docs=n_docs,
         d=d,
         n_queries=n_queries,
