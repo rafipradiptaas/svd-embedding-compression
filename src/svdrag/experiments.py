@@ -355,13 +355,9 @@ def upsert_metrics(
             mask_drop = in_methods
         existing = existing.loc[~mask_drop].copy()
 
-    new_df = pd.DataFrame(new_rows, columns=METRICS_COLUMNS)
-    if existing.empty:
-        combined = new_df
-    elif new_df.empty:
-        combined = existing
-    else:
-        combined = pd.concat([existing, new_df], ignore_index=True)
+    existing_rows = existing.to_dict(orient="records") if not existing.empty else []
+    combined_rows = existing_rows + list(new_rows)
+    combined = pd.DataFrame(combined_rows, columns=METRICS_COLUMNS)
 
     combined = _sort_key_dataframe(combined)
     write_metrics_csv(combined, metrics_path)
