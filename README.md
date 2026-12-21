@@ -123,7 +123,7 @@ Recall@10 ≥ threshold × full Recall@10:
 
 **Findings** (supported by the numbers above):
 
-- Truncated SVD is consistently the best reducer: at every $k$ its Recall@10 is
+- Truncated SVD is consistently the best reducer: at every $k < d$ its Recall@10 is
   above naive truncation and random projection for both models. The gap widens
   as $k$ shrinks (e.g. at $k = 16$, minilm svd 0.153 vs naive 0.057).
 - SVD retains retrieval quality far into compression: for `bge-base` at $k = 256$
