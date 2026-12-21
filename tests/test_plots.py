@@ -169,27 +169,30 @@ def test_log2_k_ticks_are_plain_integers() -> None:
         _set_log2_k_ticks(ax, [16, 32, 64, 128, 256, 384, 512, 768])
         assert ax.get_xscale() == "log"
         labels = [t.get_text() for t in ax.get_xticklabels()]
-        assert labels == ["16", "32", "64", "128", "256", "384", "512", "768"]
+        assert labels == ["16", "32", "64", "128", "256", "\n384", "512", "\n768"]
     finally:
         plt.close(fig)
 
 
-def test_log2_k_ticks_do_not_overlap_when_crowded() -> None:
+def test_log2_k_ticks_non_power_of_two_on_second_line() -> None:
     import matplotlib.pyplot as plt
-
-    def _overlaps_2d(a, b) -> bool:
-        return a.x1 > b.x0 and b.x1 > a.x0 and a.y1 > b.y0 and b.y1 > a.y0
 
     fig, ax = plt.subplots(figsize=(3.35, 2.6))
     try:
         _set_log2_k_ticks(ax, [16, 32, 64, 128, 256, 384, 512, 768])
         fig.canvas.draw()
-        extents = [(t.get_text(), t.get_window_extent()) for t in ax.get_xticklabels() if t.get_text()]
-        for i in range(len(extents)):
-            for j in range(i + 1, len(extents)):
-                assert not _overlaps_2d(extents[i][1], extents[j][1]), (
-                    f"tick labels {extents[i][0]} and {extents[j][0]} overlap"
-                )
+        first_row: list[float] = []
+        second_row: list[float] = []
+        for t in ax.get_xticklabels():
+            text = t.get_text()
+            if not text.strip():
+                continue
+            bbox = t.get_window_extent()
+            center = (bbox.y0 + bbox.y1) / 2.0
+            (second_row if text.startswith("\n") else first_row).append(center)
+        assert first_row, "harus ada label pangkat dua di baris pertama"
+        assert second_row, "harus ada label non-pangkat-dua di baris kedua"
+        assert max(second_row) < min(first_row), "label baris kedua harus di bawah baris pertama"
     finally:
         plt.close(fig)
 
