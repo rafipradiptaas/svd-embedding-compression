@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from svdrag.plots import make_all  # noqa: E402
+from svdrag.plots import make_all, _set_log2_k_ticks  # noqa: E402
 
 _EXPECTED_FIGURES = {
     "fig_spectrum.png",
@@ -159,6 +159,19 @@ def _write_dummy_results(results_dir: Path) -> None:
 
     pd.DataFrame(metric_rows).to_csv(results_dir / "metrics.csv", index=False)
     pd.DataFrame(summary_rows).to_csv(results_dir / "metrics_summary.csv", index=False)
+
+
+def test_log2_k_ticks_are_plain_integers() -> None:
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots()
+    try:
+        _set_log2_k_ticks(ax, [16, 32, 64, 128, 256, 384, 512, 768])
+        assert ax.get_xscale() == "log"
+        labels = [t.get_text() for t in ax.get_xticklabels()]
+        assert labels == ["16", "32", "64", "128", "256", "384", "512", "768"]
+    finally:
+        plt.close(fig)
 
 
 def test_make_all_creates_seven_pngs(tmp_path: Path) -> None:

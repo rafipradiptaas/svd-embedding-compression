@@ -13,9 +13,11 @@ import matplotlib
 matplotlib.use("Agg")  # backend non-interaktif agar bisa jalan tanpa display
 
 import matplotlib.pyplot as plt
+from matplotlib import ticker
 import numpy as np
 import pandas as pd
 from pathlib import Path
+from string import ascii_lowercase
 
 # --- Parameter visual (kontrak output Bagian 6) ---
 _CM_PER_INCH = 2.54
@@ -89,6 +91,14 @@ def _save(fig: plt.Figure, path: Path) -> None:
     plt.close(fig)
 
 
+def _set_log2_k_ticks(ax: plt.Axes, ks: list[int]) -> None:
+    """Tick sumbu-x skala log2 tepat di nilai k grid, label angka biasa."""
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(ks)
+    ax.set_xticklabels([str(int(k)) for k in ks])
+    ax.xaxis.set_minor_locator(ticker.NullLocator())
+
+
 def _read_table(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path)
     for col in [
@@ -153,7 +163,7 @@ def _fig_spectrum(figures_dir: Path, spectra: dict[str, pd.DataFrame]) -> None:
     ax.set_yscale("log")
     ax.set_xlabel("Komponen ($i$)")
     ax.set_ylabel("Nilai singular ($\\sigma_i$)")
-    ax.legend()
+    ax.legend(loc="upper right")
     _save(fig, figures_dir / "fig_spectrum.png")
 
 
@@ -176,12 +186,12 @@ def _fig_energy(figures_dir: Path, spectra: dict[str, pd.DataFrame]) -> None:
     for thresh in _ENERGY_THRESHOLDS:
         ax.axhline(thresh, color="0.5", linestyle=":", linewidth=0.7)
         ax.text(
-            0.99,
+            0.01,
             thresh,
             f"{int(round(thresh * 100))}%",
             transform=ax.transAxes,
             va="bottom",
-            ha="right",
+            ha="left",
             fontsize=8,
             color="0.4",
         )
@@ -189,12 +199,12 @@ def _fig_energy(figures_dir: Path, spectra: dict[str, pd.DataFrame]) -> None:
     ax.set_xlabel("$k$ (banyak komponen)")
     ax.set_ylabel("Rasio energi kumulatif")
     ax.set_ylim(0.0, 1.05)
-    ax.legend()
+    ax.legend(loc="lower right")
     _save(fig, figures_dir / "fig_energy.png")
 
 
 def _draw_method_vs_k(
-    ax: plt.Axes, df: pd.DataFrame, model: str, metric: str, std_col: str
+    ax: plt.Axes, df: pd.DataFrame, model: str, metric: str, std_col: str, panel_label: str
 ) -> None:
     mdf = df[df["model"] == model]
 
@@ -230,21 +240,11 @@ def _draw_method_vs_k(
         ax.plot([], [], label="full", linestyle="-", color="0.4")
 
     ks = sorted(mdf["k"].dropna().astype(float).unique())
-    ax.set_xscale("log", base=2)
-    ax.set_xticks([int(kk) for kk in ks])
+    _set_log2_k_ticks(ax, [int(kk) for kk in ks])
     ax.set_xlabel("$k$")
     ax.set_ylabel(_LABEL_METRIC.get(metric, metric))
-    ax.text(
-        0.03,
-        0.03,
-        model,
-        transform=ax.transAxes,
-        va="bottom",
-        ha="left",
-        fontsize=8,
-        fontweight="bold",
-    )
-    ax.legend()
+    ax.set_title(panel_label, loc="left", fontsize=8, fontweight="bold", pad=2)
+    ax.legend(loc="lower right")
 
 
 def _method_vs_k_panels(
@@ -269,7 +269,8 @@ def _method_vs_k_panels(
         nrows, ncols, figsize=_figsize_cm(width_cm, height_cm), squeeze=False
     )
     for idx, model in enumerate(models):
-        _draw_method_vs_k(axes.flat[idx], df, model, metric, std_col)
+        letter = ascii_lowercase[idx] if idx < len(ascii_lowercase) else str(idx + 1)
+        _draw_method_vs_k(axes.flat[idx], df, model, metric, std_col, f"({letter}) {model}")
     for extra in range(len(models), axes.size):
         axes.flat[extra].set_visible(False)
     fig.tight_layout()
@@ -294,7 +295,7 @@ def _fig_energy_vs_recall(figures_dir: Path, metrics: pd.DataFrame, models: list
         ax.plot(x, y, label=model, marker=style["marker"], linestyle=style["linestyle"], color=style["color"])
     ax.set_xlabel("Rasio energi ($\\sum_{i \\leq k} \\sigma_i^2 / \\sum_i \\sigma_i^2$)")
     ax.set_ylabel("Recall@10 relatif terhadap full")
-    ax.legend()
+    ax.legend(loc="upper left")
     _save(fig, figures_dir / "fig_energy_vs_recall.png")
 
 
@@ -312,7 +313,7 @@ def _fig_tradeoff(figures_dir: Path, metrics: pd.DataFrame, models: list[str]) -
         ax.plot(x, y, label=model, marker=style["marker"], linestyle=style["linestyle"], color=style["color"])
     ax.set_xlabel("Penyimpanan (MB)")
     ax.set_ylabel("Recall@10")
-    ax.legend()
+    ax.legend(loc="upper left")
     _save(fig, figures_dir / "fig_tradeoff.png")
 
 
@@ -335,11 +336,10 @@ def _fig_extra_bge(figures_dir: Path, metrics: pd.DataFrame) -> None:
             color=style["color"],
         )
     ks = sorted(mdf["k"].dropna().astype(float).unique())
-    ax.set_xscale("log", base=2)
-    ax.set_xticks([int(kk) for kk in ks])
+    _set_log2_k_ticks(ax, [int(kk) for kk in ks])
     ax.set_xlabel("$k$")
     ax.set_ylabel("Recall@10")
-    ax.legend()
+    ax.legend(loc="lower right")
     _save(fig, figures_dir / "fig_extra_bge.png")
 
 
