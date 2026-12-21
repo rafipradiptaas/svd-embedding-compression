@@ -1,0 +1,11 @@
+{
+  "dataset": "fiqa",
+  "split": "test",
+  "smoke": false,
+  "n_docs": 57638,
+  "n_queries": 648,
+  "total_relevant_pairs": 1706,
+  "avg_relevant_docs_per_query": 2.6327,
+  "avg_doc_length_words": 132.9,
+  "avg_query_length_words": 10.94
+}
