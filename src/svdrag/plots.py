@@ -92,11 +92,41 @@ def _save(fig: plt.Figure, path: Path) -> None:
 
 
 def _set_log2_k_ticks(ax: plt.Axes, ks: list[int]) -> None:
-    """Tick sumbu-x skala log2 tepat di nilai k grid, label angka biasa."""
+    """Tick sumbu-x skala log2 tepat di nilai k grid, label angka biasa.
+
+    Karena grid k memuat nilai yang saling berdekatan pada skala log2 (mis.
+    384 dan 512), label diputar 90 derajat dan diberi jarak vertikal selang-seling
+    bila label berdekatan tetap saling menimpa.
+    """
     ax.set_xscale("log", base=2)
     ax.set_xticks(ks)
-    ax.set_xticklabels([str(int(k)) for k in ks])
+    ax.set_xticklabels(
+        [str(int(k)) for k in ks],
+        rotation=90,
+        ha="center",
+        rotation_mode="anchor",
+    )
     ax.xaxis.set_minor_locator(ticker.NullLocator())
+    _stagger_xticklabels_if_crowded(ax)
+
+
+def _stagger_xticklabels_if_crowded(ax: plt.Axes) -> None:
+    """Pindahkan label tick selang-seling ke bawah bila saling menimpa horizontal."""
+    labels = [t for t in ax.get_xticklabels() if t.get_text()]
+    if len(labels) < 2:
+        return
+    ax.figure.canvas.draw()
+    boxes = [t.get_window_extent() for t in labels]
+    crowded = any(boxes[i].x1 > boxes[i + 1].x0 for i in range(len(boxes) - 1))
+    if not crowded:
+        return
+    h = max(b.height for b in boxes)
+    inv = ax.transData.inverted()
+    dy = inv.transform((0.0, -1.2 * h))[1] - inv.transform((0.0, 0.0))[1]
+    for i, lab in enumerate(labels):
+        if i % 2 == 1:
+            x, y = lab.get_position()
+            lab.set_position((x, y + dy))
 
 
 def _read_table(path: Path) -> pd.DataFrame:

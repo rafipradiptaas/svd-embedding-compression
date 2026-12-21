@@ -174,6 +174,26 @@ def test_log2_k_ticks_are_plain_integers() -> None:
         plt.close(fig)
 
 
+def test_log2_k_ticks_do_not_overlap_when_crowded() -> None:
+    import matplotlib.pyplot as plt
+
+    def _overlaps_2d(a, b) -> bool:
+        return a.x1 > b.x0 and b.x1 > a.x0 and a.y1 > b.y0 and b.y1 > a.y0
+
+    fig, ax = plt.subplots(figsize=(3.35, 2.6))
+    try:
+        _set_log2_k_ticks(ax, [16, 32, 64, 128, 256, 384, 512, 768])
+        fig.canvas.draw()
+        extents = [(t.get_text(), t.get_window_extent()) for t in ax.get_xticklabels() if t.get_text()]
+        for i in range(len(extents)):
+            for j in range(i + 1, len(extents)):
+                assert not _overlaps_2d(extents[i][1], extents[j][1]), (
+                    f"tick labels {extents[i][0]} and {extents[j][0]} overlap"
+                )
+    finally:
+        plt.close(fig)
+
+
 def test_make_all_creates_seven_pngs(tmp_path: Path) -> None:
     results_dir = tmp_path / "results"
     figures_dir = tmp_path / "figures"
